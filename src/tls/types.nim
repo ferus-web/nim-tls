@@ -1,0 +1,98 @@
+## Types for different routines
+##
+## Copyright (C) 2026 Trayambak Rai (xtrayambak@disroot.org)
+import pkg/tls/buffer
+
+type
+  ## Handshake Protocol structs
+  ## https://www.rfc-editor.org/info/rfc9846/#section-4
+  HandshakeKind* {.pure, size: sizeof(uint8).} = enum
+    ClientHello = 1
+    ServerHello = 2
+    NewSessionTicket = 4
+    EndOfEarlyData = 5
+    EncryptedExtensions = 8
+    Certificate = 11
+    CertificateRequest = 13
+    CertificateVerify = 15
+    Finished = 20
+    KeyUpdate = 24
+    MessageHash = 254
+
+type
+  ## Extensions structs
+  ## https://www.rfc-editor.org/info/rfc9846/#section-4.3
+  ExtensionKind* {.pure, size: sizeof(uint16).} = enum
+    ServerName = 0
+    StatusRequest = 5
+    SupportedGroups = 10
+    SignatureAlgorithms = 13
+    UseSrtp = 14
+    Heartbeat = 15
+    ApplicationLayerProtocolNegotiation = 16
+    ClientCertificateType = 19
+    ServerCertificateType = 20
+    Padding = 21
+    CompressCertificate = 27
+    RecordSizeLimit = 28
+    DelegatedCredential = 34
+    SupportedEktCiphers = 39
+    PreSharedKey = 41
+    EarlyData = 42
+    SupportedVersions = 43
+    Cookie = 44
+    PskKeyExchangeModes = 45
+    CertificateAuthorities = 47
+    OidFilters = 48
+    PostHandshakeAuth = 49
+    SignatureAlgorithmsCert = 50
+    KeyShare = 51
+    TransparencyInfo = 52
+    ExternalIdHash = 55
+    ExternalSessionId = 56
+    QuicTransportParameters = 57
+    TicketRequest = 58
+    EchOuterExtensions = 64768
+    EncryptedClientHello = 65037
+
+  Extension* = object
+    kind*: ExtensionKind
+    data*: seq[uint8]
+
+type
+  ## Client Hello structs
+  ## https://www.rfc-editor.org/info/rfc9846/#section-4.2.2
+  ProtocolVersion* = distinct uint16 ## `uint16 ProtocolVersion;`
+
+  Random* = array[32, uint8] ## `opaque Random[32];`
+
+  CipherSuite* = array[2, uint8]
+    ## `uint8 CipherSuite[2];`
+    ## Cryptographic suite selector
+
+  ClientHello* = object
+    legacyVersion*: ProtocolVersion ## default: 0x0303 (TLS v1.2)
+    random*: Random
+    legacySessionId*: seq[uint8]
+    cipherSuites*: seq[CipherSuite]
+    legacyCompressionMethods*: seq[uint8]
+    extensions*: seq[Extension]
+
+type
+  ## Record layer
+  ## https://www.rfc-editor.org/info/rfc9846/#section-5.1
+  ContentKind* {.pure, size: sizeof(uint8).} = enum
+    Invalid = 0
+    ChangeCipherSpec = 20
+    Alert = 21
+    Handshake = 22
+    ApplicationData = 23
+
+const
+  ## Cipher Suites
+  ## https://www.rfc-editor.org/info/rfc9846/#appendix-B.4
+  AES128_GCM_SHA256*: CipherSuite = [0x13'u8, 0x01'u8]
+  AES256_GCM_SHA256*: CipherSuite = [0x13'u8, 0x02'u8]
+  Chacha20_Poly1305_SHA256*: CipherSuite = [0x13'u8, 0x03'u8]
+  AES128_CCM_SHA256*: CipherSuite = [0x13'u8, 0x04'u8]
+  AES128_CCM_8_SHA256*: CipherSuite = [0x13'u8, 0x05'u8]

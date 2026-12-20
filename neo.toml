@@ -1,0 +1,16 @@
+[package]
+name = "tls"
+description = "A pure-Nim implementation of TLS 1.3"
+version = "0.1.0"
+license = "LGPL-3.0-Linking-exception"
+kind = "Library"
+backend = "C"
+binaries = []
+
+[toolchain]
+version = "2.2.10"
+
+[dependencies]
+shakar = ">= 0.1.3"
+flatty = ">= 0.4.0"
+results = ">= 0.5.1"
