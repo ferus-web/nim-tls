@@ -39,3 +39,50 @@ func signatureAlgorithms*(schemes: openArray[SignatureScheme]): Extension =
     data &= cast[uint8](scheme and 0xFF'u16)
 
   Extension(kind: ExtensionKind.SignatureAlgorithms, data: ensureMove(data))
+
+func supportedGroups*(groups: openArray[NamedGroup]): Extension =
+  assert(
+    groups.len < cast[int64](uint16.high), "Cannot have more than 65536 named groups!"
+  )
+
+  let groupsSize = sizeof(uint16) * groups.len
+  var data = newSeqOfCap[uint8](sizeof(uint16) + groupsSize)
+  data &= cast[uint8](cast[uint16](groupsSize) shr 8'u16)
+  data &= cast[uint8](cast[uint16](groupsSize) and 0xFF'u16)
+
+  for group in groups:
+    let group = cast[uint16](group)
+
+    data &= cast[uint8](group shr 8'u16)
+    data &= cast[uint8](group and 0xFF'u16)
+
+  Extension(kind: ExtensionKind.SupportedGroups, data: ensureMove(data))
+
+func keyShare*(entries: openArray[KeyShareEntry]): Extension =
+  assert(
+    entries.len < cast[int64](uint16.high),
+    "Cannot have more than 65536 key share entries!",
+  )
+
+  var data = newSeq[uint8](sizeof(uint16)) # TODO: Maybe prealloc a little per entry?
+  for entry in entries:
+    assert(entry.keyExchange.len < cast[int64](uint16.high))
+    let
+      group = cast[uint16](entry.group)
+      keySize = cast[uint16](entry.keyExchange.len)
+
+    data &= cast[uint8](group shr 8'u16)
+    data &= cast[uint8](group and 0xFF'u16)
+
+    data &= cast[uint8](keySize shr 8'u16)
+    data &= cast[uint8](keySize and 0xFF'u16)
+
+    data &= entry.keyExchange
+
+  let entriesSize = data.len - sizeof(uint16)
+  assert(entriesSize < cast[int64](uint16.high))
+
+  data[0] = cast[uint8](cast[uint16](entriesSize) shr 8'u16)
+  data[1] = cast[uint8](cast[uint16](entriesSize) and 0xFF'u16)
+
+  Extension(kind: ExtensionKind.KeyShare, data: ensureMove(data))

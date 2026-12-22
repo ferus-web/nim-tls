@@ -109,6 +109,28 @@ type
     RSA_PKCS1_SHA1 = 0x0201
     ECDSA_SHA1 = 0x0203 # TODO: Reserved codepoints
 
+  ## Supported Groups Extension
+  ## https://www.rfc-editor.org/info/rfc9846/#appendix-B.3.1.4
+  NamedGroup* {.pure, size: sizeof(uint16).} = enum
+    Reserved = 0x0
+    SEC_P256_R1 = 0x0017
+    SEC_P384_R1 = 0x0018
+    SEC_P521_R1 = 0x0019
+    X25519 = 0x001D
+    X448 = 0x001E
+    FFDHE_2048 = 0x0100
+    FFDHE_3072 = 0x0101
+    FFDHE_4096 = 0x0102
+    FFDHE_6144 = 0x0103
+    FFDHE_8192 = 0x0104 # TODO: Reserved/obsolete ranges
+
+type
+  ## Key Share
+  ## https://www.rfc-editor.org/info/rfc9846/#section-4.3.8
+  KeyShareEntry* = object
+    group*: NamedGroup
+    keyExchange*: seq[uint8]
+
 const
   ## Cipher Suites
   ## https://www.rfc-editor.org/info/rfc9846/#appendix-B.4

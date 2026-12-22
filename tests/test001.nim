@@ -13,6 +13,9 @@ let p = b.prepareHandshake(HandshakeKind.ClientHello)
 var r: Random
 arc4random_buf(r[0].addr, 32)
 
+var pub: array[32, uint8]
+arc4random_buf(pub[0].addr, 32)
+
 let params = &newClientHelloParams(
   random = move(r),
   legacySessionId = @[],
@@ -26,6 +29,8 @@ let params = &newClientHelloParams(
         SignatureScheme.ECDSA_SECP256R1_SHA256,
       ]
     ),
+    supportedGroups([NamedGroup.X25519, NamedGroup.SEC_P256_R1]),
+    keyShare([x25519(publicKey = pub)]),
   ],
 )
 
