@@ -88,6 +88,27 @@ type
     Handshake = 22
     ApplicationData = 23
 
+type
+  ## Signature Algorithm Extension
+  ## https://www.rfc-editor.org/info/rfc9846/#appendix-B.3.1.3
+  SignatureScheme* {.pure, size: sizeof(uint16).} = enum
+    RSA_PKCS1_SHA256 = 0x0401
+    RSA_PKCS1_SHA384 = 0x0501
+    RSA_PKCS1_SHA512 = 0x0601
+    ECDSA_SECP256R1_SHA256 = 0x0403
+    ECDSA_SECP384R1_SHA384 = 0x0503
+    ECDSA_SECP512R1_SHA512 = 0x0603
+    RSA_PSS_RSAE_SHA256 = 0x0804
+    RSA_PSS_RSAE_SHA384 = 0x0805
+    RSA_PSS_RSAE_SHA512 = 0x0806
+    ED25519 = 0x0807
+    ED448 = 0x0808
+    RSA_PSS_PSS_SHA256 = 0x0809
+    RSA_PSS_PSS_SHA384 = 0x080a
+    RSA_PSS_PSS_SHA512 = 0x080b
+    RSA_PKCS1_SHA1 = 0x0201
+    ECDSA_SHA1 = 0x0203 # TODO: Reserved codepoints
+
 const
   ## Cipher Suites
   ## https://www.rfc-editor.org/info/rfc9846/#appendix-B.4
@@ -96,3 +117,11 @@ const
   Chacha20_Poly1305_SHA256*: CipherSuite = [0x13'u8, 0x03'u8]
   AES128_CCM_SHA256*: CipherSuite = [0x13'u8, 0x04'u8]
   AES128_CCM_8_SHA256*: CipherSuite = [0x13'u8, 0x05'u8]
+
+type
+  # extras
+  TLSVersion* {.pure, size: sizeof(uint16).} = enum
+    TLS1_0 = 0x0301
+    TLS1_1 = 0x0302
+    TLS1_2 = 0x0303
+    TLS1_3 = 0x0304

@@ -1,3 +1,3 @@
-import pkg/tls/[buffer, types]
+import pkg/tls/[buffer, extensions, types]
 
-export buffer, types
+export buffer, extensions, types

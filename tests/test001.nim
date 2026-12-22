@@ -19,11 +19,13 @@ let params = &newClientHelloParams(
   cipherSuites = @[AES128_GCM_SHA256, Chacha20_Poly1305_SHA256],
   legacyCompressionMethods = @[0'u8],
   extensions = @[
-    Extension(
-      kind: ExtensionKind.SupportedVersions,
-      data: @[0x02'u8, 0x03'u8, 0x04'u8] #[ len=2; 0x0304 (TLS v1.3) ]#
-      ,
-    )
+    supportedVersions([TLSVersion.TLS1_3]),
+    signatureAlgorithms(
+      [
+        SignatureScheme.ED25519, SignatureScheme.RSA_PSS_RSAE_SHA256,
+        SignatureScheme.ECDSA_SECP256R1_SHA256,
+      ]
+    ),
   ],
 )
 
@@ -36,5 +38,4 @@ echo hexPrint(cast[string](b))
 
 let sock = newSocket(AF_INET, SOCK_STREAM)
 sock.connect("localhost", Port(4433))
-
 sock.send(cast[string](b))
