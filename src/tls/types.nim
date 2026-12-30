@@ -19,6 +19,10 @@ type
     KeyUpdate = 24
     MessageHash = 254
 
+  Handshake* = object
+    kind*: HandshakeKind
+    size*: uint24
+
 type
   ## Extensions structs
   ## https://www.rfc-editor.org/info/rfc9846/#section-4.3
@@ -88,6 +92,11 @@ type
     Handshake = 22
     ApplicationData = 23
 
+  Record* = object
+    kind*: ContentKind
+    legacyRecordVersion*: ProtocolVersion
+    fragmentSize*: uint16
+
 type
   ## Signature Algorithm Extension
   ## https://www.rfc-editor.org/info/rfc9846/#appendix-B.3.1.3
@@ -130,6 +139,17 @@ type
   KeyShareEntry* = object
     group*: NamedGroup
     keyExchange*: seq[uint8]
+
+type
+  ## Server Hello structs
+  ## https://www.rfc-editor.org/info/rfc9846/#section-4.2.3
+  ServerHello* = object
+    legacyVersion*: ProtocolVersion ## default: 0x0303 (TLS v1.2)
+    random*: Random
+    legacySessionIdEcho*: seq[uint8]
+    cipherSuite*: seq[CipherSuite]
+    legacyCompressionMethod*: uint8
+    extensions*: seq[Extension]
 
 const
   ## Cipher Suites
